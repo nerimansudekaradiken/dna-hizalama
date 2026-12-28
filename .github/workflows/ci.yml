@@ -13,6 +13,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run Linter & Tests
-        run: |
-          echo "Buraya kendi projenizin lint ve test komutlarını ekleyin (örn. pytest, npm test)"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run linter
+        run: ruff check .
+
+      - name: Run tests
+        run: pytest
+
+      - name: Build Docker image
+        run: docker build -t dna-hizalama .
