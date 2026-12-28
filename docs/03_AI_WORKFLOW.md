@@ -7,7 +7,7 @@
 | Görev | Araç | Kullanım amacı |
 |---|---|---|
 | Konu seçimi | Claude | Proje fikirlerini karşılaştırma, ilk taslak |
-| 1. Hizalama algoritması | DOLDURUN | DOLDURUN |
+| 1. Hizalama algoritması | Cursor (Grok Build) | `src/core/alignment.py`, testleri ve mimari doküman |
 | 2. Dizi analizi | Claude | `src/core/sequence.py`, testleri, PRD, bu doküman ve test raporu |
 | 3. API ve veritabanı | DOLDURUN | DOLDURUN |
 | 4. Arayüz | DOLDURUN | DOLDURUN |
