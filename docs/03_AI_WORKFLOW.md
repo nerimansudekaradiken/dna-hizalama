@@ -1,10 +1,40 @@
 # Yapay Zeka Kullanım ve Hata Günlüğü
 
+> `DOLDURUN` yazan yerleri ilgili kişi kendi gerçek deneyimiyle tamamlar. Teslimden önce bu not silinir.
+
 ## Kullanılan YZ Araçları
-Kullandığınız araçlar (Cursor, Copilot, Codex CLI vb.) ve kullanım amaçları.
+
+| Görev | Araç | Kullanım amacı |
+|---|---|---|
+| Konu seçimi | Claude | Proje fikirlerini karşılaştırma, ilk taslak |
+| 1. Hizalama algoritması | DOLDURUN | DOLDURUN |
+| 2. Dizi analizi | Claude | `src/core/sequence.py`, testleri, PRD, bu doküman ve test raporu |
+| 3. API ve veritabanı | DOLDURUN | DOLDURUN |
+| 4. Arayüz | DOLDURUN | DOLDURUN |
+| 5. CI, Docker, canlıya alma | DOLDURUN | DOLDURUN |
 
 ## Başarılı Prompt Örnekleri
-YZ'den en yüksek verimi aldığınız 2–3 örnek prompt ve elde ettiğiniz sonuç.
+
+### Örnek 1: Konu seçimi
+- **Prompt:** "Aynı zamanda bu projeyi final sınavında anlatmamız gerekiyor, o tarzda kağıtta da anlatabileceğimiz bir şey olması lazım"
+- **Sonuç:** YZ, Needleman-Wunsch algoritmasını `GAT` / `GCAT` örneğiyle adım adım çözdü. Uygulamanın yalnızca sonucu değil, skor matrisini ve izlenen yolu da göstermesi bu aşamada kararlaştırıldı.
+- **Neden işe yaradı?** Prompt bir özellik değil, bir kısıt veriyordu: "kâğıtta anlatılabilir olmalı".
+
+### Örnek 2: Dizi analizi modülü
+- **Prompt:** Ekibin beş kişilik görev dağılımı ve reponun güncel hâli verildi, ardından "2. görevi ben aldım. Benim için üstüme düşen kısmı yapabilir misin" denildi.
+- **Sonuç:** YZ, `AGENTS.md` içindeki klasör düzenine, alan adlarına ve 1000 baz sınırına uyan modülü ve testlerini üretti.
+- **Neden işe yaradı?** Görevin sınırı belliydi ve YZ, ekibin kurallarını doğrudan repodan okuyabildi.
 
 ## YZ Hataları ve İnsan Müdahalesi
-YZ'nin halüsinasyon gördüğü veya hatalı kod/mimari ürettiği en az 1 somut vaka, bunu nasıl tespit ettiğiniz ve nasıl düzelttiğiniz.
+
+### Vaka 1: YZ taslağı ekibin kurallarına uymuyordu
+- **YZ ne üretti?** İlk taslakta bütün algoritmalar tek dosyadaydı (`src/algorithms.py`), sınır 100 bazdı, alan adı `gc_content` idi ve veritabanı olarak SQLite seçilmişti.
+- **Nasıl fark ettik?** Ekip kendi düzenini `AGENTS.md` dosyasında tanımlamıştı: `src/core/sequence.py`, 1000 baz, `gc_percent`, PostgreSQL. YZ'ye güncel repo verilince farklar ortaya çıktı.
+- **Nasıl düzelttik?** Taslak olduğu gibi alınmadı; dizi analizi `AGENTS.md` kurallarına göre yeniden yazıldı.
+- **Çıkarılan ders:** YZ'den kod istemeden önce güncel repoyu ve kural dosyasını vermek gerekir.
+
+### Vaka 2: Dur kodonundan sonra çeviri devam ediyordu
+- **YZ ne üretti?** İlk taslaktaki `translate` fonksiyonu dur kodonunda durmuyordu. `ATGTAAGCC` için `M*` yerine `M*A` döndürüyordu.
+- **Nasıl fark ettik?** İlk testte dur kodonu dizinin sonundaydı, bu yüzden hata görünmedi. YZ, modülü yeniden yazarken eski taslağını bu örnekle denedi ve hatayı buldu.
+- **Nasıl düzelttik?** Çeviri ilk dur kodonunda bitirildi ve bu örnek `tests/test_sequence.py` dosyasına eklendi.
+- **İnsan kontrolü:** DOLDURUN (düzeltmeyi kim, nasıl doğruladı? PR linki)
