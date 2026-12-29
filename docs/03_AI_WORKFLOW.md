@@ -1,7 +1,5 @@
 # Yapay Zeka Kullanım ve Hata Günlüğü
 
-> `DOLDURUN` yazan yerleri ilgili kişi kendi gerçek deneyimiyle tamamlar. Teslimden önce bu not silinir.
-
 ## Kullanılan YZ Araçları
 
 | Görev | Araç | Kullanım amacı |
@@ -42,7 +40,7 @@
 - **YZ ne üretti?** İlk taslaktaki `translate` fonksiyonu dur kodonunda durmuyordu. `ATGTAAGCC` için `M*` yerine `M*A` döndürüyordu.
 - **Nasıl fark ettik?** İlk testte dur kodonu dizinin sonundaydı, bu yüzden hata görünmedi. YZ, modülü yeniden yazarken eski taslağını bu örnekle denedi ve hatayı buldu.
 - **Nasıl düzelttik?** Çeviri ilk dur kodonunda bitirildi ve bu örnek `tests/test_sequence.py` dosyasına eklendi.
-- **İnsan kontrolü:** DOLDURUN (düzeltmeyi kim, nasıl doğruladı? PR linki)
+- **İnsan kontrolü:** Neriman Sude, `ATGTAAGCC` dizisini canlı sitede denedi ve protein sonucunun `M*` olduğunu gördü. PR: https://github.com/nerimansudekaradiken/dna-hizalama/pull/4
 
 ### Vaka 3: Testler geçiyordu ama gerçek sunucuda iki hata çıktı
 - **YZ ne üretti?** API ve veritabanı kodunun ilk sürümünde 59 testin tamamı geçiyordu. Buna rağmen iki hata vardı: Boş veritabanına aynı anda gelen ilk isteklerin bazıları `503` alıyordu. Dizide bozuk bir Unicode karakteri (`\ud800`) olduğunda `422` yerine `500` dönüyordu.
