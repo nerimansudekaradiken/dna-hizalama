@@ -130,7 +130,8 @@ def test_history_lists_newest_first_without_matrix():
     assert analyze["input"] == {"sequence": "ATG"}
     assert analyze["result"]["protein"] == "M"
     assert align["id"] > analyze["id"]
-    assert datetime.fromisoformat(align["created_at"])
+    # Saat dilimi olmazsa tarayıcı saati yerel sanır ve yanlış gösterir.
+    assert datetime.fromisoformat(align["created_at"]).tzinfo
 
 
 def test_invalid_request_is_not_saved():

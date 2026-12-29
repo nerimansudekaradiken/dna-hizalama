@@ -38,6 +38,17 @@ API ve veritabanı testlerinin (`tests/test_api.py`) kapsamı:
 | Veritabanı kesintisi | Analiz ve hizalama çalışmaya devam eder, geçmiş `503` döner; veritabanı açılınca geçmiş düzelir |
 | Eşzamanlılık | Boş veritabanına aynı anda gelen 8 istek de `200` alır |
 
+Arayüz testlerinin (`tests/test_web.py`, `tests/web/matrix.test.mjs`) kapsamı:
+
+| Konu | Ne doğrulanıyor? |
+|---|---|
+| Sayfanın sunulması | Ana sayfa ve kullandığı dosyalar açılır; `/health` ve `/api` çalışmaya devam eder; olmayan adres `404` döner; tarayıcı güncel dosyaları kullanır |
+| Hücre açıklaması | Çapraz, yukarı ve sol seçenekleri elle hesaplananla aynıdır; kenar hücrelerde yalnızca geçerli yönler vardır |
+| Renklendirme | Renk yönü skorun işaretine, koyuluğu uç değere göre belirlenir |
+| Büyük matris | Yalnızca görünen aralık seçilir ve matrisin dışına taşmaz |
+
+Arayüz ayrıca gerçek tarayıcıda (Chromium) ve PostgreSQL ile denendi: hizalama, hücre seçme, hatalı dizi, 1000 bazlık diziler, dizi analizi, geçmişten yeniden hizalama ve 375 piksel genişliğinde telefon görünümü. Bu deneme CI'da çalışmaz.
+
 Her test boş bir veritabanıyla başlar. Testler varsayılan olarak SQLite kullanır; `TEST_DATABASE_URL` verilirse PostgreSQL üzerinde çalışır. Test sonunda bu adresteki `analyses` tablosu silinir, bu yüzden canlı veritabanının adresi verilmemelidir.
 
 ## Çalıştırma Komutları
@@ -45,6 +56,9 @@ Her test boş bir veritabanıyla başlar. Testler varsayılan olarak SQLite kull
 pip install -r requirements-dev.txt
 ruff check .
 pytest -v
+
+# Arayüz hesapları (Node.js 22 veya üstü)
+node --test tests/web/*.test.mjs
 
 # İsteğe bağlı: testleri PostgreSQL üzerinde çalıştırma
 TEST_DATABASE_URL=postgresql://user:password@localhost:5432/testdb pytest -v
@@ -58,13 +72,16 @@ TEST_DATABASE_URL=postgresql://user:password@localhost:5432/testdb pytest -v
 | `tests/test_alignment.py` | 13 | 13 |
 | `tests/test_sequence.py` | 21 | 21 |
 | `tests/test_api.py` | 26 | 26 |
-| **Toplam** | **61** | **61** |
+| `tests/test_web.py` | 8 | 8 |
+| `tests/web/matrix.test.mjs` | 8 | 8 |
+| **Toplam** | **77** | **77** |
 
-61 test hem SQLite hem PostgreSQL 16 ile geçti. Ruff hata bulmadı. Son yeşil CI koşusu: DOLDURUN
+69 pytest testi hem SQLite hem PostgreSQL 16 ile, 8 arayüz testi Node.js 22 ile geçti. Ruff hata bulmadı. Son yeşil CI koşusu: DOLDURUN
 
 ## Bilinen Kısıtlar
 - Birden fazla eşit skorlu hizalama varsa yalnızca biri gösterilir.
 - Proteine çeviri yalnızca ilk okuma çerçevesini kullanır ve başlangıç kodonu (`ATG`) aramaz.
 - `N` gibi belirsiz baz kodları desteklenmez.
 - Diziler en fazla 1000 baz olabilir.
+- Tarayıcı denemesi otomatik değildir; ileride Playwright ile CI'a eklenebilir.
 - Kullanıcı hesabı olmadığı için geçmiş herkese ortaktır.

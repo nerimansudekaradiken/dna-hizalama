@@ -11,13 +11,24 @@ graph LR
 
 | Katman | Görevi |
 |---|---|
-| `src/web/` | Dizileri ve puanları alır; skor matrisini ve izlenen yolu gösterir |
+| `src/web/` | Dizileri ve puanları alır; skor matrisini, izlenen yolu ve geçmişi gösterir |
 | `src/api/` | İsteği karşılar, girdiyi doğrulatır, algoritmayı çağırır, sonucu JSON olarak döner |
 | `src/core/sequence.py` | Dizi doğrulama, GC oranı, ters tümleyen, proteine çeviri |
 | `src/core/alignment.py` | Needleman-Wunsch hizalama |
 | `src/models/` | Veritabanı bağlantısı, `analyses` tablosu, geçmişe yazma ve geçmişi okuma |
 
-Uygulama tek bir Docker imajı olarak Render üzerinde çalışır. Her Pull Request'te GitHub Actions; Ruff, pytest ve Docker derlemesini çalıştırır.
+Arayüz dosyaları:
+
+| Dosya | Görevi |
+|---|---|
+| `index.html`, `style.css` | Sayfa ve görünümü |
+| `app.js` | Formlar, sonuçlar, geçmiş ve bölümler arası geçiş |
+| `api.js` | Sunucu istekleri ve hata mesajları |
+| `matrix-view.js` | Matrisin çizimi, hücre seçimi ve hücre açıklaması |
+| `matrix.js` | DOM kullanmayan hesaplar: renk, görünen aralık, hücre seçenekleri |
+| `helix.svg`, `background.svg` | DNA sarmalları: dar ekranda başlığın altında, geniş ekranda sağ kenarda |
+
+Arayüzü de FastAPI sunar; ayrı bir sunucu veya derleme adımı yoktur. Uygulama tek bir Docker imajı olarak Render üzerinde çalışır. Yerelde `docker-compose.yml`, uygulamayı PostgreSQL ile birlikte başlatır. Her Pull Request'te GitHub Actions; Ruff, pytest, arayüz testleri ve Docker derlemesini çalıştırır.
 
 ### Bir hizalama isteğinin akışı
 ```mermaid
@@ -70,6 +81,7 @@ Tablo, veritabanına ilk erişimde otomatik oluşturulur. Bağlantı adresi `DAT
 | `POST /api/align` | `seq1`, `seq2`, `match`, `mismatch`, `gap` | `score`, `aligned1`, `aligned2`, `identity_percent`, `matrix`, `path` |
 | `GET /api/history` | - | Son 20 analiz, yeniden eskiye: `id`, `kind`, `input`, `result`, `created_at` |
 | `GET /health` | - | `{"status": "ok"}` |
+| `GET /` | - | Arayüz |
 
 - Boş, 1000 bazdan uzun veya A, C, G, T dışında karakter içeren dizilerde `422` döner.
 - Hizalamada hata mesajı hangi dizinin hatalı olduğunu belirtir: `1. dizi: Geçersiz karakter: U. ...`
@@ -121,7 +133,7 @@ Sağ alt köşeden başa dönülerek `G-AT` / `GCAT` hizalaması bulunur. Skor 1
 - **Bağlam:** Arayüz matrisi göstermek zorundadır, ancak matris dizi uzunluklarının çarpımı kadar büyür.
 - **Karar:** API matrisin tamamını döner; diziler en fazla 1000 baz olabilir.
 - **Gerekçe:** Üst sınırda hesaplama geliştirme bilgisayarında yaklaşık 0,15 saniye sürdü, matrisi içeren yanıt yaklaşık 4 MB oldu. Sınır olmasaydı süre ve yanıt boyutu hızla artardı.
-- **Sonuç:** Uzun dizilerde matrisin tamamını çizmek tarayıcıyı yavaşlatabilir; arayüz bunu dikkate almalıdır.
+- **Sonuç:** Uzun dizilerde matrisin tamamını çizmek tarayıcıyı yavaşlatabilir; çözümü ADR-07'dedir.
 
 ### ADR-04: Eşit skorda sabit öncelik kullanılır
 - **Bağlam:** Aynı en iyi skora sahip birden fazla hizalama olabilir.
@@ -138,3 +150,14 @@ Sağ alt köşeden başa dönülerek `G-AT` / `GCAT` hizalaması bulunur. Skor 1
 - **Karar:** Kayıt başarısız olursa hata loglanır ve sonuç yine `200` ile döner. Yalnızca `GET /api/history` `503` verir. Bağlantı sonraki istekte yeniden denenir.
 - **Gerekçe:** Ürünün ana işlevi, yardımcı bir özelliğin arızasından etkilenmez.
 - **Sonuç:** Kesinti sırasında yapılan analizler geçmişte görünmez.
+
+### ADR-07: Matrisin yalnızca görünen hücreleri çizilir
+- **Bağlam:** En uzun dizilerde matris yaklaşık 1 milyon hücredir. Her hücre için bir HTML öğesi oluşturmak tarayıcıyı kilitler.
+- **Karar:** Kaydırılabilir alanda yalnızca görünen hücreler ve birkaç komşusu oluşturulur; kaydırdıkça yenilenir. Kısa ve uzun dizilerde aynı kod çalışır.
+- **Gerekçe:** 1000 x 1000 bazlık denemede sayfada aynı anda yaklaşık 300 hücre bulundu; istek ve çizim birlikte 1 saniyeden kısa sürdü. Bütün hücrelere kaydırarak ulaşılabilir.
+- **Sonuç:** Tarayıcının sayfada arama özelliği yalnızca görünen hücreleri bulur.
+
+### ADR-08: Arayüzde framework kullanılmaz
+- **Bağlam:** Arayüz üç bölümden oluşur. Ekipte arayüz üzerinde tek kişi çalışır.
+- **Karar:** Düz HTML, CSS ve JavaScript modülleri kullanılır; dosyaları FastAPI sunar.
+- **Gerekçe:** Derleme adımı ve ek bağımlılık gerekmez. Arayüz ile API aynı adreste olduğu için CORS ayarına da gerek kalmaz.

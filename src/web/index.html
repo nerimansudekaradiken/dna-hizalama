@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DNA Dizi Analiz ve Hizalama Aracı</title>
+  <meta name="description" content="İki DNA dizisini Needleman-Wunsch ile hizalayın, skor matrisini ve izlenen yolu adım adım görün.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>DNA Dizi Analiz ve Hizalama Aracı</h1>
+    <nav aria-label="Bölümler">
+      <a href="#hizalama">Hizalama</a>
+      <a href="#analiz">Dizi analizi</a>
+      <a href="#gecmis">Geçmiş</a>
+    </nav>
+  </header>
+  <div class="helix" aria-hidden="true"></div>
+
+  <main>
+    <section id="view-hizalama" aria-label="Hizalama">
+      <form id="align-form">
+        <label for="seq1">1. dizi</label>
+        <textarea id="seq1" name="seq1" rows="1" spellcheck="false" autocapitalize="characters" aria-describedby="sequence-hint">GAT</textarea>
+        <label for="seq2">2. dizi</label>
+        <textarea id="seq2" name="seq2" rows="1" spellcheck="false" autocapitalize="characters" aria-describedby="sequence-hint">GCAT</textarea>
+        <p id="sequence-hint" class="hint">Yalnızca A, C, G, T; en fazla 1000 baz.</p>
+        <details id="score-settings">
+          <summary>Puanları değiştir</summary>
+          <div class="scores">
+            <label>Eşleşme <input name="match" type="number" min="-100" max="100" step="1" value="1" required></label>
+            <label>Uyuşmazlık <input name="mismatch" type="number" min="-100" max="100" step="1" value="-1" required></label>
+            <label>Boşluk <input name="gap" type="number" min="-100" max="100" step="1" value="-2" required></label>
+          </div>
+        </details>
+        <button type="submit">Hizala</button>
+        <p class="status" role="status"></p>
+      </form>
+
+      <div id="align-result" class="result" hidden>
+        <p class="summary">Skor <strong id="score"></strong>, benzerlik <strong id="identity"></strong></p>
+        <p id="aligned-text" class="visually-hidden"></p>
+        <div id="alignment" class="alignment" aria-hidden="true"></div>
+
+        <h2>Skor matrisi</h2>
+        <p class="hint">Nasıl hesaplandığını görmek için bir hücreye tıklayın.</p>
+        <div id="matrix" class="matrix" tabindex="0" role="group" aria-describedby="explanation"></div>
+        <div id="explanation" class="explanation" aria-live="polite"></div>
+        <details>
+          <summary>Renkler ne anlama geliyor?</summary>
+          <ul class="legend">
+            <li><span class="swatch match"></span>Eşleşme ( | )</li>
+            <li><span class="swatch mismatch"></span>Uyuşmazlık ( · )</li>
+            <li><span class="swatch gap"></span>Boşluk ( - )</li>
+            <li><span class="swatch path"></span>Matriste izlenen yol</li>
+            <li><span class="swatch selected"></span>Seçili hücre</li>
+            <li><span class="scale"></span>Negatiften pozitife skor</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section id="view-analiz" aria-label="Dizi analizi" hidden>
+      <form id="analyze-form">
+        <label for="sequence">DNA dizisi</label>
+        <textarea id="sequence" name="sequence" rows="2" spellcheck="false" autocapitalize="characters" aria-describedby="analyze-hint">ATGGCCTAA</textarea>
+        <p id="analyze-hint" class="hint">Yalnızca A, C, G, T; en fazla 1000 baz.</p>
+        <button type="submit">Analiz et</button>
+        <p class="status" role="status"></p>
+      </form>
+
+      <div id="analyze-result" class="result" hidden>
+        <dl class="sequences">
+          <dt>Uzunluk</dt>
+          <dd id="length"></dd>
+          <dt>GC oranı</dt>
+          <dd id="gc"></dd>
+          <dt>Ters tümleyen</dt>
+          <dd id="reverse-complement"></dd>
+          <dt>Protein</dt>
+          <dd id="protein"></dd>
+        </dl>
+        <p class="hint">Çeviri ilk bazdan başlar ve ilk dur kodonunda ( * ) biter.</p>
+      </div>
+    </section>
+
+    <section id="view-gecmis" class="history" aria-label="Geçmiş" hidden>
+      <p class="hint">Son 20 kayıt gösterilir. Kullanıcı hesabı olmadığı için bu liste herkese ortaktır.</p>
+      <p id="history-status" class="status" role="status"></p>
+      <ul id="history-list"></ul>
+    </section>
+  </main>
+
+  <noscript><p class="status error">Bu sayfanın çalışması için JavaScript gereklidir.</p></noscript>
+</body>
+</html>

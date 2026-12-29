@@ -1,12 +1,18 @@
 """İstek ve yanıt şemaları. Alan adları `AGENTS.md` içindeki sözleşmeyle aynıdır."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 # Sınır, çok büyük sayılarla matrisin ve yanıtın şişirilmesini önler.
 Score = Annotated[int, Field(ge=-100, le=100)]
+
+# SQLite saat dilimini saklamaz; kayıtlar UTC olduğu için eksikse UTC eklenir.
+UtcDatetime = Annotated[
+    datetime,
+    AfterValidator(lambda value: value if value.tzinfo else value.replace(tzinfo=UTC)),
+]
 
 
 class AnalyzeRequest(BaseModel):
@@ -46,4 +52,4 @@ class HistoryItem(BaseModel):
     kind: Literal["analyze", "align"]
     input: dict[str, Any]
     result: dict[str, Any]
-    created_at: datetime
+    created_at: UtcDatetime

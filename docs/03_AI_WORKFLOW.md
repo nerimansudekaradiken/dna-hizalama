@@ -10,7 +10,7 @@
 | 1. Hizalama algoritması | Cursor (Grok Build) | `src/core/alignment.py`, testleri ve mimari doküman |
 | 2. Dizi analizi | Claude | `src/core/sequence.py`, testleri, PRD, bu doküman ve test raporu |
 | 3. API ve veritabanı | Claude | `src/api/`, `src/models/`, testleri, mimari dokümanın veritabanı ve API bölümleri |
-| 4. Arayüz | DOLDURUN | DOLDURUN |
+| 4. Arayüz | Claude | `src/web/`, arayüz testleri, `README.md`, `docker-compose.yml`, mimari doküman ve test raporunun arayüz bölümleri |
 | 5. CI, Docker, canlıya alma | Claude | Depo kurulumu, `AGENTS.md`, `Dockerfile`, `ci.yml`, `/health` ve testi, Render ile Neon kurulum adımları, ekip PR'larının incelenmesi |
 
 ## Başarılı Prompt Örnekleri
@@ -24,6 +24,11 @@
 - **Prompt:** Ekibin beş kişilik görev dağılımı ve reponun güncel hâli verildi, ardından "2. görevi ben aldım. Benim için üstüme düşen kısmı yapabilir misin" denildi.
 - **Sonuç:** YZ, `AGENTS.md` içindeki klasör düzenine, alan adlarına ve 1000 baz sınırına uyan modülü ve testlerini üretti.
 - **Neden işe yaradı?** Görevin sınırı belliydi ve YZ, ekibin kurallarını doğrudan repodan okuyabildi.
+
+### Örnek 3: Arayüz
+- **Prompt:** Ödev dosyası ve reponun güncel hâli verildi, ardından "Arayüzün tamamı, renkli skor matrisi, README kısmını bu projeye ekler misin baştaki dosyadaki isterlere uy" denildi.
+- **Sonuç:** YZ arayüzü, testlerini ve README'yi üretti. Matrisin çiziminde, mimari dokümandaki "uzun dizilerde matrisin tamamını çizmek tarayıcıyı yavaşlatabilir" uyarısını dikkate aldı.
+- **Neden işe yaradı?** Kabul ölçütleri PRD'de, API sözleşmesi `AGENTS.md` dosyasında yazılıydı; prompt'ta yeniden anlatmak gerekmedi.
 
 ## YZ Hataları ve İnsan Müdahalesi
 
@@ -45,3 +50,10 @@
 - **Nasıl düzeltildi?** Tablo oluşturma bir kilitle (`Lock`) korundu. Hata mesajındaki bozuk karakter `?` ile değiştirildi. Her iki durum için `tests/test_api.py` dosyasına test eklendi; testler düzeltmeden önce kalıyor, sonra geçiyor.
 - **Çıkarılan ders:** Testlerin geçmesi yeterli değildir; uygulama canlıdakine benzer bir ortamda da denenmelidir.
 - **İnsan kontrolü:** Burak testleri kendi bilgisayarında çalıştırdı, 61 test geçti. PR: https://github.com/nerimansudekaradiken/dna-hizalama/pull/6
+
+### Vaka 4: Arayüz kısa dizide doğru, uzun dizide bozuk görünüyordu
+- **YZ ne üretti?** Hücre açıklamasındaki toplama işlemi için sabit genişlikte bir sütun ayrılmıştı. `GAT` / `GCAT` örneği düzgündü, ancak 1000 bazlık dizilerde `-146 − 1 = -147` işlemi iki satıra bölünüyordu.
+- **Nasıl fark edildi?** Testlerin tamamı geçiyordu. YZ sayfayı gerçek tarayıcıda 1000 bazlık dizilerle açıp ekran görüntüsünü inceleyince sorun görüldü.
+- **Nasıl düzeltildi?** Sütun genişliği içeriğe göre belirlendi. Negatif puanlar da elle çözümdeki gibi `-146 + (-1)` biçiminde yazıldı.
+- **Çıkarılan ders:** Otomatik testler görünümü denetlemez; arayüz en uzun girdiyle ve gözle de kontrol edilmelidir.
+- **İnsan kontrolü:** DOLDURUN (arayüzü kim, hangi dizilerle denedi? PR linki)
