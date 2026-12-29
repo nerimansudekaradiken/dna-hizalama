@@ -16,7 +16,9 @@ Teknolojiler: Python 3.11, FastAPI, PostgreSQL, düz HTML/JS, pytest, Ruff, Dock
 - `src/core/`: algoritmalar (`alignment.py`, `sequence.py`); veritabanı veya HTTP kodu içermez
 - `src/api/`: uç noktalar
 - `src/models/`: veritabanı tabloları
-- `src/web/`: arayüz
+- `src/web/`: arayüz; hesaplar `matrix.js` içindedir ve DOM kullanmaz
+- `baslat.py`, `baslat.bat`: yerelde tek tıkla başlatma; uygulama kodu içermez
+- `tests/web/`: arayüz hesaplarının testleri
 
 ## API Sözleşmesi
 Alan adları ekipçe kararlaştırılmadan değiştirilmez.
@@ -28,8 +30,11 @@ Alan adları ekipçe kararlaştırılmadan değiştirilmez.
 ## Proje Kuralları
 - Diziler yalnızca A, C, G, T harflerinden oluşur ve en fazla 1000 bazdır; aksi halde `422` döner.
 - Needleman-Wunsch elle yazılır; Biopython yalnızca testlerde doğrulama için kullanılır.
+- Arayüzde kullanıcıdan veya API'den gelen metin `innerHTML` ile değil `textContent` ile yazılır.
+- Arayüz dış adresten dosya yüklemez; yazı tipleri `src/web/fonts/` içindedir.
 - Yeni işler `feature/...` dalında yapılır ve Pull Request ile `main` dalına birleştirilir.
 
 ## Komutlar
 - Lint: `ruff check .`
 - Test: `pytest`
+- Arayüz testi: `node --test tests/web/*.test.mjs`
