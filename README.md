@@ -8,8 +8,8 @@
 ![GAT ile GCAT hizalaması, renkli skor matrisi ve seçili hücrenin açıklaması](docs/ekran-goruntusu.png)
 
 ## Canlı Erişim
-- **Canlı Uygulama:** DOLDURUN
-- **Health Check:** DOLDURUN
+- **Canlı Uygulama:** https://dna-hizalama.onrender.com
+- **Health Check:** https://dna-hizalama.onrender.com/health
 
 Ücretsiz sunucu bir süre kullanılmayınca uyur; ilk açılış 30-60 saniye sürebilir.
 
