@@ -27,5 +27,13 @@ jobs:
       - name: Run tests
         run: pytest
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run web tests
+        run: node --test tests/web/*.test.mjs
+
       - name: Build Docker image
         run: docker build -t dna-hizalama .
