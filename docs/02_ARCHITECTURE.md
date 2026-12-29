@@ -1,7 +1,5 @@
 # Sistem Mimarisi ve Tasarım
 
-> `EKİP KARARI BEKLENİYOR` yazan yerler ilgili PR birleşince kesinleşir. Teslimden önce bu not silinir.
-
 ## Sistem Mimarisi
 ```mermaid
 graph LR
@@ -17,7 +15,7 @@ graph LR
 | `src/api/` | İsteği karşılar, girdiyi doğrulatır, algoritmayı çağırır, sonucu JSON olarak döner |
 | `src/core/sequence.py` | Dizi doğrulama, GC oranı, ters tümleyen, proteine çeviri |
 | `src/core/alignment.py` | Needleman-Wunsch hizalama |
-| `src/models/` | Geçmiş analizlerin saklandığı tablolar |
+| `src/models/` | Veritabanı bağlantısı, `analyses` tablosu, geçmişe yazma ve geçmişi okuma |
 
 Uygulama tek bir Docker imajı olarak Render üzerinde çalışır. Her Pull Request'te GitHub Actions; Ruff, pytest ve Docker derlemesini çalıştırır.
 
@@ -36,25 +34,33 @@ sequenceDiagram
         A->>C: needleman_wunsch(...)
         C-->>A: skor, hizalama, matris, yol
         A->>D: Analizi geçmişe kaydet
+        Note over A,D: Kayıt başarısız olursa hata loglanır, sonuç yine döner
         A-->>T: 200 ve sonuç
     end
 ```
 
 ## Veritabanı Şeması (ERD)
-**EKİP KARARI BEKLENİYOR.** Aşağıdaki şema öneridir; API ve veritabanı görevini yapan kişi kesinleştirir.
-
 ```mermaid
 erDiagram
     ANALYSES {
         int id PK
-        string kind "analyze veya align"
+        varchar kind "analyze veya align"
         json input "girilen diziler ve puanlar"
         json result "matris ve yol dışındaki sonuçlar"
-        datetime created_at
+        timestamptz created_at "UTC"
     }
 ```
 
-Kullanıcı hesabı kapsam dışı olduğu için tek tablo yeterlidir. Matris saklanmaz; büyüktür ve girdiden yeniden hesaplanabilir.
+Kullanıcı hesabı kapsam dışı olduğu için tek tablo yeterlidir. Matris ve yol saklanmaz; büyüktür ve girdiden yeniden hesaplanabilir.
+
+`input` ve `result` alanları `kind` değerine göre değişir:
+
+| `kind` | `input` | `result` |
+|---|---|---|
+| `analyze` | `sequence` | `length`, `gc_percent`, `reverse_complement`, `protein` |
+| `align` | `seq1`, `seq2`, `match`, `mismatch`, `gap` | `score`, `aligned1`, `aligned2`, `identity_percent` |
+
+Tablo, veritabanına ilk erişimde otomatik oluşturulur. Bağlantı adresi `DATABASE_URL` ortam değişkeninden okunur.
 
 ## API Özeti
 
@@ -62,10 +68,14 @@ Kullanıcı hesabı kapsam dışı olduğu için tek tablo yeterlidir. Matris sa
 |---|---|---|
 | `POST /api/analyze` | `sequence` | `length`, `gc_percent`, `reverse_complement`, `protein` |
 | `POST /api/align` | `seq1`, `seq2`, `match`, `mismatch`, `gap` | `score`, `aligned1`, `aligned2`, `identity_percent`, `matrix`, `path` |
-| `GET /api/history` | - | Önceki analizler |
+| `GET /api/history` | - | Son 20 analiz, yeniden eskiye: `id`, `kind`, `input`, `result`, `created_at` |
 | `GET /health` | - | `{"status": "ok"}` |
 
 - Boş, 1000 bazdan uzun veya A, C, G, T dışında karakter içeren dizilerde `422` döner.
+- Hizalamada hata mesajı hangi dizinin hatalı olduğunu belirtir: `1. dizi: Geçersiz karakter: U. ...`
+- Eksik alan, yanlış tür veya sınır dışı puanda da `422` döner. Veritabanına ulaşılamazsa `GET /api/history` `503` döner.
+- Bu hata yanıtlarının biçimi aynıdır: `{"detail": "<açıklama>"}`.
+- `match`, `mismatch` ve `gap` isteğe bağlıdır; varsayılanları 1, -1 ve -1'dir. Her biri -100 ile 100 arasında bir tam sayı olmalıdır.
 - `gap` skora doğrudan eklenir; ceza için negatif gönderilir.
 - `path`, matrisin `(0, 0)` hücresinden sağ alt köşesine giden `[i, j]` listesidir. `i` seq1'i (satır), `j` seq2'yi (sütun) gösterir.
 - `identity_percent`, aynı harfe sahip sütunların boşluklar dahil hizalama uzunluğuna oranıdır.
@@ -117,3 +127,14 @@ Sağ alt köşeden başa dönülerek `G-AT` / `GCAT` hizalaması bulunur. Skor 1
 - **Bağlam:** Aynı en iyi skora sahip birden fazla hizalama olabilir.
 - **Karar:** Geri dönüşte öncelik sırası çapraz, yukarı, sol şeklindedir ve tek hizalama döner.
 - **Gerekçe:** Aynı girdi her zaman aynı sonucu verir; testler ve elle çözüm karşılaştırması tutarlı kalır.
+
+### ADR-05: Geçmiş, PostgreSQL'de tek tabloda JSON alanlarıyla tutulur
+- **Bağlam:** Canlı ortamda konteyner yeniden başladığında içindeki dosyalar kaybolur. Analiz ve hizalama kayıtlarının alanları birbirinden farklıdır.
+- **Karar:** Veritabanı olarak PostgreSQL kullanılır; SQLite dosyası canlıda kullanılmaz. Girdi ve sonuç, tek tabloda JSON olarak saklanır. Erişim SQLAlchemy ile yapılır.
+- **Gerekçe:** Veritabanı uygulamadan ayrı çalıştığı için yeni sürüm yayınlanınca geçmiş silinmez. Kayıtlar yalnızca listelendiği, alanlarına göre aranmadığı için iki ayrı tabloya gerek yoktur. SQLAlchemy sayesinde testler kurulum gerektirmeden SQLite ile, istenirse PostgreSQL ile çalışır.
+
+### ADR-06: Veritabanı hatası analizi engellemez
+- **Bağlam:** Analiz ve hizalama veritabanına ihtiyaç duymaz; yalnızca geçmiş duyar. Ücretsiz veritabanı hizmetleri kesintiye uğrayabilir.
+- **Karar:** Kayıt başarısız olursa hata loglanır ve sonuç yine `200` ile döner. Yalnızca `GET /api/history` `503` verir. Bağlantı sonraki istekte yeniden denenir.
+- **Gerekçe:** Ürünün ana işlevi, yardımcı bir özelliğin arızasından etkilenmez.
+- **Sonuç:** Kesinti sırasında yapılan analizler geçmişte görünmez.

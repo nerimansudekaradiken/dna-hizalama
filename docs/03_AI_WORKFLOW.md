@@ -9,7 +9,7 @@
 | Konu seçimi | Claude | Proje fikirlerini karşılaştırma, ilk taslak |
 | 1. Hizalama algoritması | Cursor (Grok Build) | `src/core/alignment.py`, testleri ve mimari doküman |
 | 2. Dizi analizi | Claude | `src/core/sequence.py`, testleri, PRD, bu doküman ve test raporu |
-| 3. API ve veritabanı | DOLDURUN | DOLDURUN |
+| 3. API ve veritabanı | Claude | `src/api/`, `src/models/`, testleri, mimari dokümanın veritabanı ve API bölümleri |
 | 4. Arayüz | DOLDURUN | DOLDURUN |
 | 5. CI, Docker, canlıya alma | DOLDURUN | DOLDURUN |
 
@@ -37,4 +37,11 @@
 - **YZ ne üretti?** İlk taslaktaki `translate` fonksiyonu dur kodonunda durmuyordu. `ATGTAAGCC` için `M*` yerine `M*A` döndürüyordu.
 - **Nasıl fark ettik?** İlk testte dur kodonu dizinin sonundaydı, bu yüzden hata görünmedi. YZ, modülü yeniden yazarken eski taslağını bu örnekle denedi ve hatayı buldu.
 - **Nasıl düzelttik?** Çeviri ilk dur kodonunda bitirildi ve bu örnek `tests/test_sequence.py` dosyasına eklendi.
+- **İnsan kontrolü:** DOLDURUN (düzeltmeyi kim, nasıl doğruladı? PR linki)
+
+### Vaka 3: Testler geçiyordu ama gerçek sunucuda iki hata çıktı
+- **YZ ne üretti?** API ve veritabanı kodunun ilk sürümünde 59 testin tamamı geçiyordu. Buna rağmen iki hata vardı: Boş veritabanına aynı anda gelen ilk isteklerin bazıları `503` alıyordu. Dizide bozuk bir Unicode karakteri (`\ud800`) olduğunda `422` yerine `500` dönüyordu.
+- **Nasıl fark edildi?** YZ, uygulamayı gerçek PostgreSQL ile çalıştırıp aynı anda 8 istek ve bozuk girdiler gönderdi. Logda `UniqueViolation` hatası görüldü: istekler aynı tabloyu aynı anda oluşturmaya çalışıyordu.
+- **Nasıl düzeltildi?** Tablo oluşturma bir kilitle (`Lock`) korundu. Hata mesajındaki bozuk karakter `?` ile değiştirildi. Her iki durum için `tests/test_api.py` dosyasına test eklendi; testler düzeltmeden önce kalıyor, sonra geçiyor.
+- **Çıkarılan ders:** Testlerin geçmesi yeterli değildir; uygulama canlıdakine benzer bir ortamda da denenmelidir.
 - **İnsan kontrolü:** DOLDURUN (düzeltmeyi kim, nasıl doğruladı? PR linki)
