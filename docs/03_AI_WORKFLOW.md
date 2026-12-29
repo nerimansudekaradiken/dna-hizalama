@@ -11,7 +11,7 @@
 | 2. Dizi analizi | Claude | `src/core/sequence.py`, testleri, PRD, bu doküman ve test raporu |
 | 3. API ve veritabanı | Claude | `src/api/`, `src/models/`, testleri, mimari dokümanın veritabanı ve API bölümleri |
 | 4. Arayüz | DOLDURUN | DOLDURUN |
-| 5. CI, Docker, canlıya alma | DOLDURUN | DOLDURUN |
+| 5. CI, Docker, canlıya alma | Claude | Depo kurulumu, `AGENTS.md`, `Dockerfile`, `ci.yml`, `/health` ve testi, Render ile Neon kurulum adımları, ekip PR'larının incelenmesi |
 
 ## Başarılı Prompt Örnekleri
 
