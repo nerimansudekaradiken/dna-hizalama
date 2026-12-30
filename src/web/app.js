@@ -47,6 +47,7 @@ async function submit(form, send, show) {
   } catch (error) {
     status.className = "status error";
     status.textContent = error.message;
+    form.nextElementSibling.hidden = true;
   } finally {
     clearTimeout(slowTimer);
     button.disabled = false;
