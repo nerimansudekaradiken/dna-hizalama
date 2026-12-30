@@ -54,4 +54,4 @@
 - **Nasıl fark edildi?** Testlerin tamamı geçiyordu. YZ sayfayı gerçek tarayıcıda 1000 bazlık dizilerle açıp ekran görüntüsünü inceleyince sorun görüldü.
 - **Nasıl düzeltildi?** Sütun genişliği içeriğe göre belirlendi. Negatif puanlar da elle çözümdeki gibi `-146 + (-1)` biçiminde yazıldı.
 - **Çıkarılan ders:** Otomatik testler görünümü denetlemez; arayüz en uzun girdiyle ve gözle de kontrol edilmelidir.
-- **İnsan kontrolü:** DOLDURUN (arayüzü kim, hangi dizilerle denedi? PR linki)
+- **İnsan kontrolü:** Sıla, 200 bazlık iki diziyi kendi bilgisayarında hizaladı ve F(34, 53) hücresindeki işlemlerin tek satırda, doğru göründüğünü gördü. PR: https://github.com/nerimansudekaradiken/dna-hizalama/pull/8
