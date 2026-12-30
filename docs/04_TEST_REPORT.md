@@ -1,7 +1,5 @@
 # Test ve Kalite Güvencesi Raporu
 
-> `DOLDURUN` yazan satırlar ilgili PR birleşince tamamlanır. Teslimden önce bu not silinir.
-
 ## Test Stratejisi
 - **Birim testleri:** Algoritmalar HTTP ve veritabanından bağımsız sınanır. Beklenen değerler koddan kopyalanmaz, elle hesaplanır.
 - **Entegrasyon testleri:** Uç noktalar gerçek HTTP istekleriyle sınanır; başarılı ve hatalı istekler ayrı ayrı denenir.
@@ -76,7 +74,7 @@ TEST_DATABASE_URL=postgresql://user:password@localhost:5432/testdb pytest -v
 | `tests/web/matrix.test.mjs` | 8 | 8 |
 | **Toplam** | **77** | **77** |
 
-69 pytest testi hem SQLite hem PostgreSQL 16 ile, 8 arayüz testi Node.js 22 ile geçti. Ruff hata bulmadı. Son yeşil CI koşusu: DOLDURUN
+69 pytest testi hem SQLite hem PostgreSQL 16 ile, 8 arayüz testi Node.js 22 ile geçti. Ruff hata bulmadı. Son yeşil CI koşusu: https://github.com/nerimansudekaradiken/dna-hizalama/actions/runs/52621142776
 
 ## Bilinen Kısıtlar
 - Birden fazla eşit skorlu hizalama varsa yalnızca biri gösterilir.
