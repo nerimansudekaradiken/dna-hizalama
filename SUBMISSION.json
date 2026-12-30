@@ -1,9 +1,9 @@
 {
   "project_name": "DNA Hizalama - DNA Dizi Analiz ve Hizalama Aracı",
-  "live_url": "DOLDURUN",
-  "health_endpoint": "DOLDURUN",
+  "live_url": "https://dna-hizalama.onrender.com",
+  "health_endpoint": "https://dna-hizalama.onrender.com/health",
   "repo_url": "https://github.com/nerimansudekaradiken/dna-hizalama",
-  "ci_run_url": "DOLDURUN",
+  "ci_run_url": "https://github.com/nerimansudekaradiken/dna-hizalama/actions/runs/52621142776",
   "demo_video_url": "DOLDURUN",
   "demo_timestamps": {
     "live_product_walkthrough": "DOLDURUN",
@@ -25,34 +25,34 @@
   ],
   "team_members": [
     {
-      "name": "Neriman Sude Karadiken",
-      "student_id": "DOLDURUN",
-      "github_username": "nerimansudekaradiken",
-      "role": "DevOps & QA"
-    },
-    {
       "name": "Arda Karakaya",
-      "student_id": "DOLDURUN",
+      "student_id": "2528002003",
       "github_username": "ardakarakayaa",
-      "role": "Hizalama Algoritması & Mimari"
+      "role": "Hizalama Algoritması, Mimari Doküman & Demo Videosu"
     },
     {
       "name": "Osman Avcı",
-      "student_id": "DOLDURUN",
-      "github_username": "DOLDURUN",
-      "role": "Dizi Analizi & PRD"
+      "student_id": "242802032",
+      "github_username": "osmanavci1",
+      "role": "Dizi Analizi, PRD & Test Raporu"
     },
     {
-      "name": "Burak Arikan",
-      "student_id": "DOLDURUN",
+      "name": "Burak Arıkan",
+      "student_id": "2628002010",
       "github_username": "burakarikan17",
-      "role": "Backend & DB"
+      "role": "API & Veritabanı"
     },
     {
-      "name": "DOLDURUN",
-      "student_id": "DOLDURUN",
+      "name": "Nilay Sıla Kuku",
+      "student_id": "242802012",
       "github_username": "nlysk",
-      "role": "Frontend & README"
+      "role": "Arayüz & README"
+    },
+    {
+      "name": "Neriman Sude Karadiken",
+      "student_id": "242804004",
+      "github_username": "nerimansudekaradiken",
+      "role": "DevOps (CI/CD, Docker, Canlıya Alma) & Teslim"
     }
   ]
 }
